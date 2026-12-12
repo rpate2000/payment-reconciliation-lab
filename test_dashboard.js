@@ -9,6 +9,7 @@ class Element {
   set value(v) { this.chosen=v; }
   append(e) { this.children.push(e); }
   replaceChildren() { this.children=[]; }
+  setAttribute(k,v) { this[k]=v; }
   addEventListener(type, fn) { this.handlers[type]=fn; }
   click() { if(this.tag==="a") download=this.download; }
 }
@@ -20,6 +21,17 @@ const script=html.match(/<script>\s*([\s\S]*?)<\/script>/)[1];
 const document={getElementById:get,createElement(tag){const e=new Element(); e.tag=tag; return e;}};
 vm.runInNewContext(script,{document,Intl,Blob,URL:{createObjectURL(b){exported=b;return "blob:demo"},revokeObjectURL(){}},setTimeout:fn=>fn()});
 assert.match(get("range").textContent,/of 217 records/);
+assert.equal(get("model-base").textContent,"217");
+get("tolerance").value="24.99";get("tolerance").handlers.input();
+assert.equal(get("model-released").textContent,"0");
+get("tolerance").value="25.00";get("tolerance").handlers.input();
+assert.equal(get("model-released").textContent,"41");
+assert.equal(get("model-remaining").textContent,"176");
+assert.equal(get("model-held").textContent,"41");
+get("tolerance").value="-25";get("tolerance").handlers.input();
+assert.equal(get("tolerance")["aria-invalid"],"true");
+assert.equal(get("model-remaining").textContent,"217");
+get("tolerance").value="25";get("tolerance").handlers.input();
 assert.equal(get("rows").children.length,15);
 get("next").onclick();
 assert.match(get("range").textContent,/^16–30/);
@@ -30,8 +42,14 @@ get("export").onclick();
 assert.equal(download,"reconciliation-filtered.csv");
 (async()=>{
   assert.match(await exported.text(),/"PAY-00002"/);
+  assert.match(await exported.text(),/"Amount mismatch"/);
+  assert.match(await exported.text(),/"Tolerance review \(simulated\)","2500"/);
+  get("status").value="remaining";get("status").handlers.change();
+  assert.equal(get("range").textContent,"No matching records");
+  get("status").value="tolerance";get("status").handlers.change();
+  assert.match(get("range").textContent,/of 1 records/);
   get("currency").value="XXX";get("currency").handlers.change();
   assert.equal(get("range").textContent,"No matching records");
   assert.equal(get("export").disabled,true);
-  console.log("Dashboard default, pagination, search, filter and CSV export passed.");
+  console.log("Dashboard default, pagination, search, filter, tolerance and CSV export passed.");
 })().catch(e=>{console.error(e);process.exitCode=1;});

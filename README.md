@@ -16,9 +16,15 @@ A reproducible payments-operations case study: match a payment ledger to bank st
 
 There are 205 ledger-side exceptions and 12 unmatched bank credits. Duplicate bank rows are collapsed for classification, not silently counted as additional payments. The exception queue includes late settlements even when the cash eventually matched. The intentionally elevated exception rate makes the demo easier to explore; it is not a real-world benchmark.
 
+## Live tolerance simulation
+
+Start at 0.00, then compare 24.99 with 25.00. In the full synthetic cohort, 41 amount mismatches become eligible for **manual tolerance review** at 25.00, leaving 176 investigations in the modeled exception queue. The 41 duplicate references remain held. The model uses only on-time, one-to-one same-currency credit rows; it never changes the original classification, exact-match rate, or cash variance. Each currency interprets the threshold in its own units, not through FX conversion.
+
+Currency, bank and reference filters narrow the simulation cohort. Choose **Eligible for tolerance review** or **Remaining modeled exceptions** to inspect the changed queue; the CSV includes both the original status and the modeled classification. The single 25.00 jump is an intentional limitation of the unchanged synthetic seed, not a recommended cutoff.
+
 ## View or rebuild
 
-**View:** Open `index.html` in a browser. No server, credentials, or network access required. Filter by exception status, currency, partner or reference; export any filtered view to CSV. Summary cards show the full dataset, not the selected filter.
+**View:** Open `index.html` in a browser. No server, credentials, or network access required. Filter by exception status, currency, partner or reference; export any filtered view to CSV. The portfolio overview, exception breakdown and quantified shortfall remain fixed to the full baseline dataset. The separate tolerance panel recalculates for the selected currency, partner and reference.
 
 **Rebuild and verify:** Python 3.10+ with its bundled SQLite support; no packages to install.
 
